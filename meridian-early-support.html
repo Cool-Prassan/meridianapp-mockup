@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>OnYourWay – Meridian Credit Union</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --blue:      #007398;
+  --blue-dk:   #003b5c;
+  --blue-lt:   #eaf5fa;
+  --bg:        #eaf5fa;
+  --white:     #ffffff;
+  --gray-1:    #f4f6f8;
+  --gray-2:    #eaecef;
+  --gray-3:    #c0c8d2;
+  --gray-4:    #6b7485;
+  --gray-5:    #3d4351;
+  --dark:      #003b5c;
+  --red:       #d93838;
+  --green:     #1b8744;
+  --font:      'Inter', sans-serif;
+  --r:         16px;
+  --r-lg:      24px;
+  --shadow:    0 4px 12px rgba(0,0,0,0.05);
+}
+
+* { box-sizing: border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+
+body {
+  font-family: var(--font);
+  background: #1c1c1e;
+  display: flex; justify-content: center;
+  min-height: 100vh;
+}
+
+.phone {
+  width: 100%; max-width: 390px;
+  min-height: 100vh;
+  position: relative; overflow: hidden;
+  background: var(--bg);
+}
+
+.screen {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  overflow-y: auto; overflow-x: hidden;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.22s ease;
+  transform: translateX(14px);
+  -webkit-overflow-scrolling: touch;
+  background: var(--bg);
+  padding-bottom: 30px;
+}
+.screen.active {
+  opacity: 1; pointer-events: all;
+  transform: translateX(0);
+  position: relative; min-height: 100vh;
+}
+
+/* ── STATUS BAR ── */
+.sbar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 24px 0;
+  font-size: 14px; font-weight: 600;
+  color: #000;
+  flex-shrink: 0;
+  width: 100%;
+}
+.sbar-ico { display: flex; align-items: center; gap: 6px; }
+.sbar-ico svg { width: 15px; height: 15px; fill: #000; }
+
+/* ── APP HEADER ── */
+.app-header {
+  padding: 16px 24px 16px;
+  display: flex; justify-content: space-between; align-items: center;
+  width: 100%;
+}
+.hdr-icon {
+  width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+}
+.hdr-icon svg { width: 22px; height: 22px; fill: var(--blue-dk); }
+.logo { font-size: 26px; font-weight: 500; color: var(--blue); letter-spacing: -0.5px; }
+.logo sup { font-size: 11px; font-weight: 600; }
+.hdr-right { display: flex; gap: 16px; }
+
+/* ── TOGGLE ── */
+.toggle-wrap {
+  display: flex; justify-content: center; padding: 0 20px 24px; width: 100%;
+}
+.toggle-bg {
+  background: rgba(255,255,255,0.6);
+  border-radius: 24px; display: flex; padding: 4px; gap: 4px;
+}
+.toggle-btn {
+  padding: 10px 24px; border-radius: 20px; font-size: 14px; font-weight: 600;
+  color: var(--blue-dk); cursor: pointer; transition: 0.2s;
+  display: flex; align-items: center; gap: 6px;
+}
+.toggle-btn.active {
+  background: var(--white); box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+}
+.badge-new {
+  background: var(--blue-dk); color: white; font-size: 9px; font-weight: 700;
+  padding: 2px 6px; border-radius: 8px;
+}
+
+/* ── CARDS ── */
+.card {
+  background: var(--white); border-radius: var(--r-lg);
+  margin: 0 16px 16px; padding: 24px 20px; box-shadow: var(--shadow);
+  width: calc(100% - 32px);
+}
+.card-hdr {
+  display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;
+}
+.card-title { font-size: 18px; font-weight: 700; color: var(--blue-dk); display: flex; align-items: center; gap: 8px; }
+.card-link { font-size: 14px; font-weight: 600; color: var(--blue); cursor: pointer; }
+.card-icon { width: 24px; height: 24px; }
+
+/* Account Row */
+.acct-row {
+  display: flex; align-items: center; gap: 16px; padding: 16px 0;
+  border-bottom: 1px solid var(--gray-2); cursor: pointer;
+}
+.acct-row:first-child { padding-top: 0; }
+.acct-row:last-child { border-bottom: none; padding-bottom: 0; }
+.acct-ico {
+  width: 44px; height: 44px; border-radius: 50%; background: #fff8e6;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.acct-ico svg { width: 22px; height: 22px; fill: #f5a623; }
+.acct-info { flex: 1; }
+.acct-name { font-size: 14px; color: var(--gray-5); font-weight: 500; margin-bottom: 4px; display:flex; align-items:center; gap:6px;}
+.acct-amt { font-size: 18px; font-weight: 700; color: var(--blue-dk); }
+.acct-arr { font-size: 20px; color: var(--gray-4); font-weight: 300; }
+.acct-people { width:14px; height:14px; fill:var(--gray-4); }
+
+/* Badge */
+.red-badge {
+  background: var(--red); color: white; border-radius: 50%;
+  width: 20px; height: 20px; font-size: 12px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* Insight Inner */
+.insight-box {
+  border: 1px solid var(--gray-2); border-radius: var(--r); padding: 20px 16px 0;
+}
+.insight-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+.insight-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--blue); margin-top: 4px; }
+.insight-date { font-size: 12px; color: var(--gray-4); font-weight: 600; margin-left: 8px; }
+.insight-acct { font-size: 12px; color: var(--gray-4); }
+.insight-main { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+.insight-title { font-size: 16px; font-weight: 700; color: var(--blue-dk); max-width: 180px; line-height: 1.3; }
+.insight-amt { font-size: 18px; font-weight: 700; color: var(--blue-dk); text-align: right; }
+.insight-amt span { font-size: 11px; color: var(--gray-4); display: block; font-weight: 600; text-transform: uppercase; margin-top: 2px;}
+.insight-desc { font-size: 13px; color: var(--gray-5); line-height: 1.5; margin-bottom: 20px; }
+.insight-btn {
+  width: calc(100% + 32px); margin-left: -16px; padding: 14px; text-align: center; font-size: 14px; font-weight: 600;
+  color: var(--blue-dk); border-top: 1px solid var(--gray-2); cursor: pointer;
+}
+.insight-dots { display: flex; justify-content: center; gap: 6px; margin-top: 20px; }
+.idot { width: 6px; height: 6px; border-radius: 50%; background: var(--gray-3); }
+.idot.active { background: var(--blue-dk); }
+
+/* Accordion */
+.accordion {
+  background: var(--white); border-radius: var(--r-lg); margin: 0 16px 12px;
+  padding: 20px; box-shadow: var(--shadow); width: calc(100% - 32px);
+  display: flex; justify-content: space-between; align-items: center; cursor: pointer;
+}
+.acc-title { font-size: 16px; font-weight: 700; color: var(--blue); }
+.acc-right { display: flex; align-items: center; gap: 12px; }
+.acc-amt { font-size: 16px; font-weight: 700; color: var(--blue-dk); }
+
+/* Lock Screen */
+#s0 {
+  background: var(--bg);
+  align-items: center;
+  padding-bottom: 60px;
+}
+.lock-time {
+  font-size: 82px; font-weight: 300; letter-spacing: -4px;
+  color: var(--blue-dk); margin-top: 62px; line-height: 1; text-align: center; width: 100%;
+}
+.lock-date {
+  font-size: 17px; color: var(--gray-5); font-weight: 500;
+  margin-top: 6px; margin-bottom: 46px; text-align: center; width: 100%;
+}
+.lock-notif {
+  width: calc(100% - 32px);
+  background: rgba(255,255,255,0.85);
+  backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+  border-radius: 24px; padding: 20px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+  cursor: pointer;
+  animation: notifDrop 0.7s cubic-bezier(0.34,1.2,0.64,1) 0.5s both;
+}
+@keyframes notifDrop {
+  from { opacity:0; transform:translateY(-28px) scale(0.95); }
+  to   { opacity:1; transform:translateY(0) scale(1); }
+}
+.ln-hdr { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+.ln-ico  {
+  width:24px; height:24px; background:var(--blue); border-radius:6px;
+  display:flex; align-items:center; justify-content:center; flex-shrink:0;
+}
+.ln-ico svg { width:14px; height:14px; fill:white; }
+.ln-app  { font-size:12px; font-weight:600; color:var(--gray-5); text-transform:uppercase; letter-spacing:0.5px; flex:1; }
+.ln-time { font-size:12px; color:var(--gray-4); }
+.ln-title { font-size:16px; font-weight:700; color:var(--blue-dk); margin-bottom:6px; }
+.ln-body  { font-size:14px; color:var(--gray-5); line-height:1.4; }
+.ln-cta   { margin-top:16px; font-size:14px; font-weight:600; color:var(--blue); text-align:center; }
+.lock-hint {
+  margin-top: auto; display:flex; flex-direction:column; align-items:center; gap:8px; margin-bottom: 20px;
+}
+.lock-hint-bar { width:100px; height:5px; background:rgba(0,59,92,0.2); border-radius:3px; }
+.lock-hint-txt { font-size:13px; color:var(--gray-5); font-weight:500; letter-spacing:0.3px; }
+
+/* In-App Notif */
+.inapp-wrap {
+  position: fixed; top: 0; left: 50%; transform: translateX(-50%) translateY(-115%);
+  width: 100%; max-width: 390px; z-index: 300;
+  padding: 50px 10px 0;
+  transition: transform 0.48s cubic-bezier(0.34,1.1,0.64,1);
+  pointer-events: none;
+}
+.inapp-wrap.show { transform: translateX(-50%) translateY(0); pointer-events: all; }
+.inapp-card {
+  background: var(--white);
+  border-radius: 20px; padding: 16px;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+  display: flex; gap: 12px; align-items: flex-start; cursor: pointer;
+}
+.inapp-logo {
+  width: 40px; height: 40px; background: var(--blue); border-radius: 10px;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.inapp-logo svg { width: 20px; height: 20px; fill: white; }
+.inapp-right { flex: 1; }
+.inapp-meta  { display: flex; justify-content: space-between; margin-bottom: 4px; }
+.inapp-app   { font-size: 12px; font-weight: 600; color: var(--gray-5); }
+.inapp-time  { font-size: 12px; color: var(--gray-4); }
+.inapp-title { font-size: 14px; font-weight: 700; color: var(--blue-dk); margin-bottom: 4px; }
+.inapp-body  { font-size: 13px; color: var(--gray-5); line-height: 1.4; }
+.inapp-btns  { display: flex; gap: 8px; margin-top: 12px; }
+.inapp-btn {
+  flex: 1; padding: 10px; border-radius: 10px; border: none;
+  font-family: var(--font); font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.inapp-btn.p { background: var(--blue); color: white; }
+
+/* Support Options (Screen 2) */
+.s2-hdr { padding: 0 24px 20px; width: 100%; }
+.s2-title { font-size: 24px; font-weight: 700; color: var(--blue-dk); line-height: 1.3; margin-bottom: 8px; }
+.s2-sub { font-size: 14px; color: var(--gray-5); line-height: 1.5; }
+.opt {
+  background: var(--white); border-radius: var(--r-lg);
+  margin: 0 16px 12px; box-shadow: var(--shadow); width: calc(100% - 32px);
+  cursor: pointer; padding: 20px;
+  display: flex; align-items: center; gap: 16px;
+}
+.opt-ico {
+  width: 48px; height: 48px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.opt-ico svg { width: 24px; height: 24px; }
+.opt-text { flex: 1; }
+.opt-title { font-size: 15px; font-weight: 700; color: var(--blue-dk); margin-bottom: 4px; }
+.opt-desc { font-size: 13px; color: var(--gray-5); line-height: 1.4; }
+.opt-arr { font-size: 24px; color: var(--gray-3); font-weight: 300; }
+.dismiss-btn {
+  width: calc(100% - 32px); margin: 8px 16px 20px; padding: 14px;
+  background: transparent; color: var(--blue); border: none;
+  font-size: 15px; font-weight: 600; cursor: pointer; font-family: var(--font);
+}
+
+/* Confirm Screens (Screen 3) */
+.conf-hero {
+  padding: 30px 24px 20px; text-align: center; width: 100%;
+}
+.conf-check {
+  width: 80px; height: 80px; border-radius: 50%; background: #eaf5fa;
+  display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;
+}
+.conf-check svg { width: 40px; height: 40px; stroke: var(--blue); }
+.conf-title { font-size: 24px; font-weight: 700; color: var(--blue-dk); margin-bottom: 12px; }
+.conf-sub { font-size: 15px; color: var(--gray-5); line-height: 1.5; max-width: 300px; margin: 0 auto; }
+
+/* CSR Box */
+.impact-box {
+  margin: 16px; background: var(--white); border-radius: var(--r-lg);
+  padding: 24px; box-shadow: var(--shadow); width: calc(100% - 32px);
+}
+.impact-title { font-size: 13px; font-weight: 700; color: var(--blue); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 16px; }
+.impact-body { font-size: 14px; color: var(--gray-5); line-height: 1.6; margin-bottom: 16px; }
+.impact-row { display: flex; align-items: flex-start; gap: 12px; margin-top: 12px; }
+.impact-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--blue); margin-top: 8px; flex-shrink: 0; }
+.impact-point { font-size: 14px; color: var(--gray-5); line-height: 1.5; }
+
+/* Buttons */
+.btn-primary {
+  display: block; width: calc(100% - 32px); margin: 32px 16px 16px; padding: 16px;
+  background: var(--blue); color: white; border: none; border-radius: 24px;
+  font-size: 15px; font-weight: 600; cursor: pointer; font-family: var(--font); text-align: center;
+}
+.btn-ghost {
+  display: block; width: calc(100% - 32px); margin: 0 16px 32px; padding: 16px;
+  background: transparent; color: var(--blue); border: none;
+  font-size: 15px; font-weight: 600; cursor: pointer; font-family: var(--font); text-align: center;
+}
+</style>
+</head>
+<body>
+<div class="phone">
+
+<!-- LOCK SCREEN -->
+<div class="screen active" id="s0">
+  <div class="sbar">
+    <span class="sbar-time">9:41</span>
+    <div class="sbar-ico">
+      <svg viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+      <svg viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33C16.4 22 17 21.4 17 20.67V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+    </div>
+  </div>
+  <div class="lock-time">9:41</div>
+  <div class="lock-date">Wednesday, April 23</div>
+
+  <div class="lock-notif" onclick="go('s1')">
+    <div class="ln-hdr">
+      <div class="ln-ico">
+        <svg viewBox="0 0 24 24"><path d="M4 4v16h3V9.5l5 6 5-6V20h3V4h-3L12 11 7 4z" fill="white"/></svg>
+      </div>
+      <span class="ln-app">OnYourWay</span>
+      <span class="ln-time">now</span>
+    </div>
+    <div class="ln-title">A check-in from Meridian 💙</div>
+    <div class="ln-body">We noticed your spending has increased this month. Your personalized support is ready — you're not alone.</div>
+    <div class="ln-cta">Tap to open →</div>
+  </div>
+
+  <div class="lock-hint">
+    <div class="lock-hint-bar"></div>
+    <span class="lock-hint-txt">swipe up to unlock</span>
+  </div>
+</div>
+
+<!-- HOME SCREEN -->
+<div class="screen" id="s1">
+  <!-- In-app drop banner -->
+  <div class="inapp-wrap" id="inapp-banner">
+    <div class="inapp-card" onclick="go('s2')">
+      <div class="inapp-logo">
+        <svg viewBox="0 0 24 24"><path d="M4 4v16h3V9.5l5 6 5-6V20h3V4h-3L12 11 7 4z" fill="white"/></svg>
+      </div>
+      <div class="inapp-right">
+        <div class="inapp-meta">
+          <span class="inapp-app">OnYourWay · Early Support</span>
+          <span class="inapp-time">now</span>
+        </div>
+        <div class="inapp-title">Meridian has support ready</div>
+        <div class="inapp-body">Your expenses went up this month. See your personalised options.</div>
+        <div class="inapp-btns">
+          <button class="inapp-btn p" onclick="go('s2')">See Options</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sbar">
+    <span class="sbar-time">9:41</span>
+    <div class="sbar-ico">
+      <svg viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+      <svg viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33C16.4 22 17 21.4 17 20.67V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+    </div>
+  </div>
+
+  <div class="app-header">
+    <div class="hdr-icon">
+      <!-- settings icon -->
+      <svg viewBox="0 0 24 24"><path d="M19.4 13c.08-.66.14-1.32.14-2s-.06-1.34-.14-2l2.1-1.6c.2-.15.25-.42.12-.64l-2-3.46c-.12-.22-.39-.3-.6-.22l-2.49 1a10.05 10.05 0 0 0-3.45-2L12.7 2h-1.4l-.38 2.65a10.05 10.05 0 0 0-3.45 2l-2.49-1c-.21-.08-.48 0-.6.22l-2 3.46c-.13.22-.08-.49.12.64L4.6 11c-.08.66-.14 1.32-.14 2s.06 1.34.14 2l-2.1 1.6c-.2.15-.25.42-.12.64l2 3.46c.12.22.39.3.6.22l2.49-1c1.03.8 2.2 1.45 3.45 2l.38 2.65h1.4l.38-2.65a10.05 10.05 0 0 0 3.45-2l2.49 1c.21.08.48 0 .6-.22l2-3.46c.13-.22.08-.49-.12-.64l-2.1-1.6zM12 15.5c-2.48 0-4.5-2.02-4.5-4.5s2.02-4.5 4.5-4.5 4.5 2.02 4.5 4.5-2.02 4.5-4.5 4.5z"/></svg>
+    </div>
+    <div class="logo">Meridian<sup>™</sup></div>
+    <div class="hdr-right">
+      <div class="hdr-icon">
+        <!-- help icon -->
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"/></svg>
+      </div>
+      <div class="hdr-icon" onclick="triggerBanner()">
+        <!-- logout icon -->
+        <svg viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="toggle-wrap">
+    <div class="toggle-bg">
+      <div class="toggle-btn active">Accounts</div>
+      <div class="toggle-btn">Dashboard <span class="badge-new">NEW</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-title">Spending</div>
+      <svg class="card-icon" viewBox="0 0 24 24"><path d="M7 14l5-5 5 5z" fill="var(--blue-dk)"/></svg>
+    </div>
+    <div class="acct-row">
+      <div class="acct-ico"><svg viewBox="0 0 24 24"><path d="M21 18v1c0 1.1-.9 2-2 2H5c-1.11 0-2-.9-2-2V5c0-1.1.89-2 2-2h14c1.1 0 2 .9 2 2v1h-9c-1.11 0-2 .9-2 2v8c0 1.1.89 2 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg></div>
+      <div class="acct-info">
+        <div class="acct-name">Main Chequing (1234) <svg class="acct-people" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg></div>
+        <div class="acct-amt">$1,077.30</div>
+      </div>
+      <div class="acct-arr">›</div>
+    </div>
+    <div class="acct-row">
+      <div class="acct-ico"><svg viewBox="0 0 24 24"><path d="M20 4H4c-1.11 0-2 .89-2 2v12c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg></div>
+      <div class="acct-info">
+        <div class="acct-name">Meridian Travel Visa (4563)</div>
+        <div class="acct-amt">$876.43</div>
+      </div>
+      <div class="acct-arr">›</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-title">Insights <div class="red-badge">8</div></div>
+      <div class="card-link">View all</div>
+    </div>
+    <div class="insight-box">
+      <div class="insight-top">
+        <div style="display:flex; align-items:center;">
+          <div class="insight-dot"></div>
+          <div class="insight-date">Oct 15 2025</div>
+        </div>
+        <div class="insight-acct">Account 1001</div>
+      </div>
+      <div class="insight-main">
+        <div class="insight-title">Purchase Increase</div>
+        <div class="insight-amt">$539<span>Oct 15</span></div>
+      </div>
+      <div class="insight-desc">Your daily purchases were higher than usual.</div>
+      <div class="insight-btn" onclick="go('s2')">More Info</div>
+    </div>
+    <div class="insight-dots">
+      <div class="idot active"></div>
+      <div class="idot"></div>
+      <div class="idot"></div>
+      <div class="idot"></div>
+    </div>
+  </div>
+
+  <div class="accordion">
+    <div class="acc-title">Saving</div>
+    <div class="acc-right">
+      <div class="acc-amt">$9,800.00</div>
+      <svg width="24" height="24" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z" fill="var(--blue-dk)"/></svg>
+    </div>
+  </div>
+
+  <div class="accordion">
+    <div class="acc-title">Investing</div>
+    <div class="acc-right">
+      <div class="acc-amt">$52,567.44</div>
+      <svg width="24" height="24" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z" fill="var(--blue-dk)"/></svg>
+    </div>
+  </div>
+</div>
+
+<!-- SUPPORT OPTIONS -->
+<div class="screen" id="s2">
+  <div class="sbar">
+    <span class="sbar-time">9:41</span>
+    <div class="sbar-ico">
+      <svg viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+      <svg viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33C16.4 22 17 21.4 17 20.67V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+    </div>
+  </div>
+
+  <div class="app-header">
+    <div class="hdr-icon" onclick="go('s1')">
+      <!-- back icon -->
+      <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z" fill="var(--blue-dk)"/></svg>
+    </div>
+    <div class="logo">Meridian<sup>™</sup></div>
+    <div class="hdr-right">
+      <div class="hdr-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z" fill="var(--blue-dk)"/></svg></div>
+    </div>
+  </div>
+
+  <div class="s2-hdr">
+    <div class="s2-title">Meridian is here for you</div>
+    <div class="s2-sub">We noticed your expenses have risen this month. Here are three ways we can help right now — all free.</div>
+  </div>
+
+  <div class="opt" onclick="go('s3-learn')">
+    <div class="opt-ico" style="background:#e8f2fb;"><svg viewBox="0 0 24 24" style="fill:var(--blue);"><path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg></div>
+    <div class="opt-text">
+      <div class="opt-title">Well With Money Module</div>
+      <div class="opt-desc">Managing Expenses During Inflation — a personalised module</div>
+    </div>
+    <div class="opt-arr">›</div>
+  </div>
+
+  <div class="opt" onclick="go('s3-workshop')">
+    <div class="opt-ico" style="background:#fff8e1;"><svg viewBox="0 0 24 24" style="fill:#c07d00;"><path d="M12 3L1 9l4 2.18V15c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.82L23 9 12 3zm6 12H6v-2.45l6 3.27 6-3.27V15zm0-5.46l-6 3.27L6 9.54V8.09l6 3.27 6-3.27v1.45z"/></svg></div>
+    <div class="opt-text">
+      <div class="opt-title">Financial Confidence Workshop</div>
+      <div class="opt-desc">Free quarterly session led by your ESG Ambassador</div>
+    </div>
+    <div class="opt-arr">›</div>
+  </div>
+
+  <div class="opt" onclick="go('s3-advisor')">
+    <div class="opt-ico" style="background:#eaf7ee;"><svg viewBox="0 0 24 24" style="fill:#2e7d52;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg></div>
+    <div class="opt-text">
+      <div class="opt-title">Book an Advisor Check-in</div>
+      <div class="opt-desc">Free 15-minute virtual or in-branch session</div>
+    </div>
+    <div class="opt-arr">›</div>
+  </div>
+
+  <button class="dismiss-btn" onclick="go('s1')">Dismiss for now</button>
+</div>
+
+<!-- CONFIRM — WELL WITH MONEY -->
+<div class="screen" id="s3-learn">
+  <div class="sbar">
+    <span class="sbar-time">9:41</span>
+    <div class="sbar-ico">
+      <svg viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+      <svg viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33C16.4 22 17 21.4 17 20.67V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+    </div>
+  </div>
+
+  <div class="app-header">
+    <div class="hdr-icon" onclick="go('s2')">
+      <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z" fill="var(--blue-dk)"/></svg>
+    </div>
+    <div class="logo">Meridian<sup>™</sup></div>
+    <div class="hdr-right"><div class="hdr-icon"></div></div>
+  </div>
+
+  <div class="conf-hero">
+    <div class="conf-check">
+      <svg viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <div class="conf-title">Support Activated</div>
+    <div class="conf-sub">You're now viewing <strong>Managing Expenses During Inflation</strong>.</div>
+  </div>
+
+  <div class="impact-box">
+    <div class="impact-title">CSR Impact Commitment</div>
+    <div class="impact-body">You have successfully engaged Meridian's <strong>Financial Literacy Pillar</strong>. This resource is funded by our cooperative reinvestment model — profits returned directly to members, not shareholders.</div>
+    <div class="impact-row"><div class="impact-dot"></div><div class="impact-point">Modules designed for <strong>380,000+ Meridian members</strong> across Ontario.</div></div>
+    <div class="impact-row"><div class="impact-dot"></div><div class="impact-point">Your <strong>ESG Ambassador</strong> has been notified of your engagement.</div></div>
+  </div>
+
+  <button class="btn-primary" onclick="go('s1')">Return to Home</button>
+  <button class="btn-ghost" onclick="go('s2')">View Other Options</button>
+</div>
+
+<!-- CONFIRM — WORKSHOP -->
+<div class="screen" id="s3-workshop">
+  <div class="sbar">
+    <span class="sbar-time">9:41</span>
+    <div class="sbar-ico">
+      <svg viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+      <svg viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33C16.4 22 17 21.4 17 20.67V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+    </div>
+  </div>
+
+  <div class="app-header">
+    <div class="hdr-icon" onclick="go('s2')">
+      <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z" fill="var(--blue-dk)"/></svg>
+    </div>
+    <div class="logo">Meridian<sup>™</sup></div>
+    <div class="hdr-right"><div class="hdr-icon"></div></div>
+  </div>
+
+  <div class="conf-hero">
+    <div class="conf-check">
+      <svg viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <div class="conf-title">Support Activated</div>
+    <div class="conf-sub">You're registered for <strong>Protecting Your Purchasing Power</strong> at Fletcher's Meadow Branch.</div>
+  </div>
+
+  <div class="impact-box">
+    <div class="impact-title">CSR Impact Commitment</div>
+    <div class="impact-body">You have successfully engaged Meridian's <strong>Community Stability Pillar</strong>. This workshop is funded by our cooperative reinvestment model to protect members during economic stress.</div>
+    <div class="impact-row"><div class="impact-dot"></div><div class="impact-point">Part of <strong>348 free annual workshops</strong> held across all 86 Meridian branches.</div></div>
+    <div class="impact-row"><div class="impact-dot"></div><div class="impact-point">Your <strong>ESG Ambassador Maria S.</strong> has been notified and will lead your session.</div></div>
+  </div>
+
+  <button class="btn-primary" onclick="go('s1')">Return to Home</button>
+  <button class="btn-ghost" onclick="go('s2')">View Other Options</button>
+</div>
+
+<!-- CONFIRM — ADVISOR -->
+<div class="screen" id="s3-advisor">
+  <div class="sbar">
+    <span class="sbar-time">9:41</span>
+    <div class="sbar-ico">
+      <svg viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+      <svg viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33C16.4 22 17 21.4 17 20.67V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+    </div>
+  </div>
+
+  <div class="app-header">
+    <div class="hdr-icon" onclick="go('s2')">
+      <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z" fill="var(--blue-dk)"/></svg>
+    </div>
+    <div class="logo">Meridian<sup>™</sup></div>
+    <div class="hdr-right"><div class="hdr-icon"></div></div>
+  </div>
+
+  <div class="conf-hero">
+    <div class="conf-check">
+      <svg viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <div class="conf-title">Support Activated</div>
+    <div class="conf-sub">Your 15-minute check-in with a Meridian advisor is confirmed.</div>
+  </div>
+
+  <div class="impact-box">
+    <div class="impact-title">CSR Impact Commitment</div>
+    <div class="impact-body">You have successfully engaged Meridian's <strong>Member Resilience Pillar</strong>. This is Meridian's Early Support System — proactive outreach before financial stress escalates.</div>
+    <div class="impact-row"><div class="impact-dot"></div><div class="impact-point"><strong>91% of Meridian members</strong> expect institutional support during economic stress.</div></div>
+    <div class="impact-row"><div class="impact-dot"></div><div class="impact-point">Your <strong>ESG Ambassador</strong> and advisor <strong>Sarah K.</strong> have both been notified.</div></div>
+  </div>
+
+  <button class="btn-primary" onclick="go('s1')">Return to Home</button>
+  <button class="btn-ghost" onclick="go('s2')">View Other Options</button>
+</div>
+
+</div><!-- /phone -->
+<script>
+  function go(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    const el = document.getElementById(id);
+    el.classList.add('active');
+    el.scrollTop = 0;
+
+    if (id !== 's1') {
+        const banner = document.getElementById('inapp-banner');
+        if (banner) banner.classList.remove('show');
+    }
+
+    if (id === 's1') {
+      setTimeout(() => {
+          const banner = document.getElementById('inapp-banner');
+          if (banner) banner.classList.add('show');
+      }, 1000);
+    }
+  }
+
+  function triggerBanner() {
+    const b = document.getElementById('inapp-banner');
+    if(b) {
+      b.classList.remove('show');
+      setTimeout(() => b.classList.add('show'), 80);
+    }
+  }
+
+  function tick() {
+    const d = new Date();
+    const t = d.getHours().toString().padStart(2,'0') + ':' + d.getMinutes().toString().padStart(2,'0');
+    document.querySelectorAll('.lock-time').forEach(el => el.textContent = t);
+    document.querySelectorAll('.sbar-time').forEach(el => el.textContent = t);
+  }
+  tick(); setInterval(tick, 30000);
+</script>
+</body>
+</html>
